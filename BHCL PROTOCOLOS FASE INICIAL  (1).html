@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protocolos Operacionais Padrão - PSC · BHCL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --teal:#1A8C7D; --teal-light:#E1F5EE; --teal-mid:#5DCAA5; --teal-dark:#0F6E56; --teal-deeper:#085041;
+  --bg:#F4F9F8; --text:#1C2B29; --muted:#5A7470; --border:rgba(26,140,125,0.14);
+  --radius:14px; --radius-sm:8px;
+  --shadow:0 2px 12px rgba(26,140,125,0.08); --shadow-lg:0 8px 32px rgba(26,140,125,0.14);
+}
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+/* TOP BAR */
+.top-bar { background:var(--teal); padding:0 28px; height:60px; display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:100; box-shadow:0 2px 16px rgba(15,110,86,0.28); }
+.logo-mark { width:34px; height:34px; background:white; border-radius:7px; display:flex; align-items:center; justify-content:center; flex-shrink:0; cursor:pointer; }
+.logo-mark svg { width:20px; height:22px; }
+.top-bar-text { flex:1; cursor:pointer; }
+.top-bar-text h1 { font-size:14px; font-weight:600; color:white; line-height:1.2; }
+.top-bar-text p  { font-size:11px; color:rgba(255,255,255,0.6); margin-top:1px; }
+.breadcrumb { display:flex; align-items:center; gap:6px; font-size:12px; color:rgba(255,255,255,0.7); }
+.breadcrumb span { color:white; font-weight:500; }
+.back-btn { background:rgba(255,255,255,0.15); border:none; cursor:pointer; color:white; font-size:18px; padding:6px; border-radius:7px; display:flex; align-items:center; transition:background .15s; }
+.back-btn:hover { background:rgba(255,255,255,0.25); }
+.back-btn.hidden { visibility:hidden; pointer-events:none; }
+
+.page { display:none; } .page.active { display:block; }
+
+/* HOME */
+.home-wrap { max-width:860px; margin:0 auto; padding:36px 20px 60px; }
+.unit-badge { display:flex; align-items:center; justify-content:center; gap:10px; background:linear-gradient(135deg,#0F6E56,#1A8C7D); color:white; border-radius:14px; padding:16px 20px; margin-bottom:18px; box-shadow:0 8px 24px rgba(15,110,86,.25); text-align:center; }
+.unit-badge i { font-size:22px; flex-shrink:0; }
+.unit-badge span { font-size:17px; font-weight:800; letter-spacing:.4px; line-height:1.3; }
+@media (max-width:640px){ .unit-badge span{font-size:14px} .unit-badge i{font-size:18px} }
+.home-hero { background:white; border:1px solid var(--border); border-radius:var(--radius); padding:28px; margin-bottom:28px; display:flex; align-items:center; gap:20px; box-shadow:var(--shadow); }
+.hero-icon { width:56px; height:56px; flex-shrink:0; background:var(--teal-light); border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--teal-dark); font-size:26px; }
+.hero-text h2 { font-size:18px; font-weight:600; }
+.hero-text p  { font-size:13px; color:var(--muted); margin-top:4px; line-height:1.55; }
+.folders-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:14px; }
+.folder-card { background:white; border:1.5px solid var(--border); border-radius:var(--radius); padding:26px 20px 22px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; transition:transform .15s,box-shadow .15s,border-color .15s; box-shadow:var(--shadow); position:relative; overflow:hidden; }
+.folder-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--card-color,var(--teal)); border-radius:var(--radius) var(--radius) 0 0; }
+.folder-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); border-color:var(--card-color,var(--teal-mid)); }
+.folder-card:active { transform:scale(0.98); }
+.folder-icon { width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:26px; background:var(--card-bg); color:var(--card-color); }
+.folder-name { font-size:14px; font-weight:600; line-height:1.3; }
+.folder-desc { font-size:12px; color:var(--muted); line-height:1.45; }
+.folder-count { font-size:11px; font-weight:500; background:var(--card-bg); color:var(--card-color); padding:3px 10px; border-radius:99px; }
+
+/* SECTIONS */
+.section-wrap { max-width:900px; margin:0 auto; padding:28px 20px 60px; }
+.section-search { position:relative; margin-bottom:20px; }
+.section-search i { position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--teal); font-size:17px; }
+.section-search input { width:100%; padding:11px 14px 11px 40px; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-family:'DM Sans',sans-serif; font-size:14px; color:var(--text); background:white; outline:none; transition:border-color .2s; }
+.section-search input:focus { border-color:var(--teal); }
+.section-search input::placeholder { color:var(--muted); }
+.list-head { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+.list-head h3 { font-size:13px; font-weight:500; color:var(--muted); }
+.list-head .line { flex:1; height:1px; background:var(--border); }
+.list-count { font-size:11px; font-weight:500; background:var(--teal-light); color:var(--teal-dark); padding:3px 10px; border-radius:99px; }
+
+/* POPs */
+.items-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
+.pop-card { background:white; border:1.5px solid var(--border); border-radius:var(--radius); padding:20px 14px 16px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:9px; text-align:center; transition:transform .15s,box-shadow .15s,border-color .15s; box-shadow:var(--shadow); }
+.pop-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-lg); border-color:var(--teal-mid); }
+.pop-card:active { transform:scale(0.98); }
+.pop-icon { width:48px; height:48px; border-radius:50%; background:var(--teal-light); color:var(--teal-dark); display:flex; align-items:center; justify-content:center; font-size:22px; }
+.pop-num  { font-size:10px; font-weight:600; color:var(--teal-mid); letter-spacing:.08em; text-transform:uppercase; }
+.pop-name { font-size:13px; font-weight:500; line-height:1.3; }
+.pop-tag  { font-size:10px; font-weight:500; color:var(--teal-dark); background:var(--teal-light); padding:2px 8px; border-radius:99px; }
+
+/* LIST */
+.items-list { display:flex; flex-direction:column; gap:8px; }
+.list-item { background:white; border:1.5px solid var(--border); border-radius:var(--radius-sm); padding:13px 16px; cursor:pointer; display:flex; align-items:center; gap:14px; transition:border-color .15s,box-shadow .15s,transform .1s; box-shadow:var(--shadow); }
+.list-item:hover { border-color:var(--teal-mid); box-shadow:var(--shadow-lg); transform:translateX(3px); }
+.list-icon { width:40px; height:40px; flex-shrink:0; border-radius:50%; background:var(--item-bg,var(--teal-light)); color:var(--item-color,var(--teal-dark)); display:flex; align-items:center; justify-content:center; font-size:18px; }
+.list-info { flex:1; min-width:0; }
+.list-name { font-size:13px; font-weight:500; }
+.list-sub  { font-size:11px; color:var(--muted); margin-top:2px; }
+.list-meta { display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; }
+.list-arrow { color:var(--muted); font-size:18px; flex-shrink:0; }
+.badge { font-size:10px; font-weight:500; padding:2px 7px; border-radius:99px; white-space:nowrap; }
+.badge-red   { background:#FEE2E2; color:#991B1B; }
+.badge-amber { background:#FEF3C7; color:#92400E; }
+.badge-blue  { background:#DBEAFE; color:#1E40AF; }
+.badge-teal  { background:var(--teal-light); color:var(--teal-dark); }
+.badge-green { background:#D1FAE5; color:#065F46; }
+.empty-state { text-align:center; padding:40px 0; color:var(--muted); font-size:14px; }
+.empty-state i { font-size:36px; display:block; margin-bottom:8px; opacity:.5; }
+
+/* MODAL */
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:200; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(2px); }
+.overlay.open { display:flex; }
+.modal { background:white; border-radius:var(--radius); width:100%; max-width:600px; max-height:90vh; overflow-y:auto; animation:slideUp .2s ease; box-shadow:0 20px 60px rgba(0,0,0,0.22); }
+@keyframes slideUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+.modal-hd { background:var(--teal); padding:18px 20px; border-radius:var(--radius) var(--radius) 0 0; display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:10; }
+.modal-hd-icon { width:44px; height:44px; background:rgba(255,255,255,0.15); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:20px; flex-shrink:0; }
+.modal-hd-title { font-size:15px; font-weight:600; color:white; line-height:1.25; }
+.modal-hd-sub   { font-size:11px; color:rgba(255,255,255,0.65); margin-top:2px; }
+.modal-close { margin-left:auto; background:rgba(255,255,255,0.15); border:none; cursor:pointer; color:white; font-size:17px; padding:7px; border-radius:7px; display:flex; align-items:center; flex-shrink:0; transition:background .15s; }
+.modal-close:hover { background:rgba(255,255,255,0.25); }
+.modal-bd { padding:20px; }
+.m-label { font-size:10px; font-weight:600; color:var(--teal-dark); text-transform:uppercase; letter-spacing:.1em; margin:16px 0 7px; }
+.m-label:first-child { margin-top:0; }
+.obj-box { background:var(--teal-light); border-radius:var(--radius-sm); padding:11px 13px; font-size:13px; color:var(--teal-deeper); line-height:1.6; }
+.step-list { display:flex; flex-direction:column; gap:6px; }
+.step-item { display:flex; gap:10px; align-items:flex-start; font-size:13px; color:var(--text); line-height:1.55; padding:9px 12px; background:#F8FCFB; border:1px solid var(--border); border-radius:var(--radius-sm); }
+.step-n { width:22px; height:22px; min-width:22px; border-radius:50%; background:var(--teal); color:white; font-size:11px; font-weight:600; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+.alert-box { background:#FFF8E1; border-left:3px solid #F59E0B; border-radius:0 var(--radius-sm) var(--radius-sm) 0; padding:10px 13px; font-size:12px; color:#78450C; line-height:1.6; margin-top:12px; }
+.alert-box strong { font-weight:600; }
+.obs-box { background:#F8FCFB; border:1px solid var(--border); border-radius:var(--radius-sm); padding:11px 13px; font-size:13px; color:var(--text); line-height:1.6; }
+.notif-meta { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:4px; }
+.meta-card { background:#F8FCFB; border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 12px; }
+.meta-card .ml { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-weight:600; margin-bottom:2px; }
+.meta-card .mv { font-size:13px; font-weight:500; }
+
+/* LINKS SINAN */
+.sinan-links { display:flex; flex-direction:column; gap:8px; }
+.sinan-btn { display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:var(--radius-sm); text-decoration:none; font-size:13px; font-weight:500; transition:opacity .15s; }
+.sinan-btn:hover { opacity:.85; }
+.sinan-btn.primary { background:var(--teal); color:white; }
+.sinan-btn.secondary { background:white; color:var(--teal-dark); border:1.5px solid var(--teal-mid); }
+.sinan-btn i { font-size:18px; flex-shrink:0; }
+.sinan-btn .btn-text { flex:1; }
+.sinan-btn .btn-sub { font-size:10px; opacity:.75; display:block; margin-top:1px; font-weight:400; }
+.sinan-note { font-size:11px; color:var(--muted); line-height:1.5; padding:8px 10px; background:#F8FCFB; border-radius:var(--radius-sm); margin-top:4px; }
+
+@media(max-width:500px) {
+  .top-bar{padding:0 14px} .home-wrap,.section-wrap{padding:20px 12px 48px}
+  .folders-grid{grid-template-columns:1fr 1fr} .items-grid{grid-template-columns:1fr 1fr}
+  .notif-meta{grid-template-columns:1fr} .home-hero{flex-direction:column;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="logo-mark" onclick="goHome()">
+    <svg viewBox="0 0 24 28" fill="none"><rect x="8" y="0" width="8" height="7" fill="#1A8C7D"/><rect x="8" y="9" width="16" height="7" fill="#1A8C7D"/><rect x="0" y="18" width="24" height="10" fill="#1A8C7D" rx="1"/></svg>
+  </div>
+  <div class="top-bar-text" onclick="goHome()">
+    <h1>Protocolos Operacionais Padrão - PSC</h1>
+    <p>Beneficente Hospitalar Cesário Lange · Enfermagem</p>
+  </div>
+  <div class="breadcrumb" id="breadcrumb" style="display:none"><span id="bc-section">—</span></div>
+  <button class="back-btn hidden" id="backBtn" onclick="goHome()" aria-label="Voltar"><i class="ti ti-arrow-left"></i></button>
+</div>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="home-wrap">
+    <div class="unit-badge">
+      <i class="ti ti-map-pin" aria-hidden="true"></i>
+      <span>PRONTO SOCORRO CENTRAL DE ITAPECERICA DA SERRA</span>
+    </div>
+    <div class="home-hero">
+      <div class="hero-icon"><i class="ti ti-building-hospital" aria-hidden="true"></i></div>
+      <div class="hero-text">
+        <h2>Central de Documentos · Pronto Socorro</h2>
+        <p>Acesse protocolos, impressos, notificações compulsórias e fluxogramas do setor. Selecione uma categoria abaixo.</p>
+      </div>
+    </div>
+    <div class="folders-grid">
+      <div class="folder-card" style="--card-color:#1A8C7D;--card-bg:#E1F5EE" onclick="openSection('pops')">
+        <div class="folder-icon"><i class="ti ti-clipboard-list" aria-hidden="true"></i></div>
+        <div class="folder-name">POPs</div>
+        <div class="folder-desc">Protocolos Operacionais Padrão de enfermagem</div>
+        <div class="folder-count">11 protocolos</div>
+      </div>
+      <div class="folder-card" style="--card-color:#1864AB;--card-bg:#DBEAFE" onclick="openSection('impressos')">
+        <div class="folder-icon"><i class="ti ti-printer" aria-hidden="true"></i></div>
+        <div class="folder-name">Impressos de Enfermagem</div>
+        <div class="folder-desc">Formulários, fichas e registros padronizados</div>
+        <div class="folder-count">5 impressos</div>
+      </div>
+      <div class="folder-card" style="--card-color:#B45309;--card-bg:#FEF3C7" onclick="openSection('notificacao')">
+        <div class="folder-icon"><i class="ti ti-bell-ringing" aria-hidden="true"></i></div>
+        <div class="folder-name">Notificação Compulsória</div>
+        <div class="folder-desc">77 itens · Portaria GM/MS 10.175/2026</div>
+        <div class="folder-count">77 itens</div>
+      </div>
+      <div class="folder-card" style="--card-color:#6D28D9;--card-bg:#EDE9FE" onclick="openSection('fluxogramas')">
+        <div class="folder-icon"><i class="ti ti-git-branch" aria-hidden="true"></i></div>
+        <div class="folder-name">Fluxogramas</div>
+        <div class="folder-desc">Fluxos de atendimento e processos do setor</div>
+        <div class="folder-count">6 fluxogramas</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- POPs -->
+<div class="page" id="page-pops">
+  <div class="section-wrap">
+    <div class="section-search"><i class="ti ti-search"></i><input type="text" id="search-pops" placeholder="Buscar protocolo..." oninput="filterPops()"></div>
+    <div class="list-head"><h3>Protocolos disponíveis</h3><div class="line"></div><div class="list-count" id="count-pops">11</div></div>
+    <div class="items-grid" id="list-pops"></div>
+    <div class="empty-state" id="empty-pops" style="display:none"><i class="ti ti-search-off"></i>Nenhum resultado.</div>
+  </div>
+</div>
+
+<!-- IMPRESSOS -->
+<div class="page" id="page-impressos">
+  <div class="section-wrap">
+    <div class="section-search"><i class="ti ti-search"></i><input type="text" id="search-impressos" placeholder="Buscar impresso..." oninput="filterList('impressos')"></div>
+    <div class="list-head"><h3>Impressos disponíveis</h3><div class="line"></div><div class="list-count" id="count-impressos">5</div></div>
+    <div class="items-list" id="list-impressos"></div>
+    <div class="empty-state" id="empty-impressos" style="display:none"><i class="ti ti-search-off"></i>Nenhum resultado.</div>
+  </div>
+</div>
+
+<!-- NOTIFICAÇÃO -->
+<div class="page" id="page-notificacao">
+  <div class="section-wrap">
+    <div class="section-search"><i class="ti ti-search"></i><input type="text" id="search-notificacao" placeholder="Buscar agravo, CID ou número..." oninput="filterList('notificacao')"></div>
+    <div class="list-head">
+      <h3>Portaria GM/MS 10.175/2026</h3><div class="line"></div>
+      <div class="list-count" id="count-notificacao">77</div>
+    </div>
+    <div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap">
+      <a href="https://www.in.gov.br/en/web/dou/-/portaria-gm/ms-n-10.175-de-23-de-janeiro-de-2026-683062951" target="_blank" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--teal-dark);background:var(--teal-light);padding:6px 12px;border-radius:99px;text-decoration:none"><i class="ti ti-external-link" style="font-size:14px"></i>Portaria completa (DOU)</a>
+      <a href="http://portalsinan.saude.gov.br/doencas-e-agravos" target="_blank" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#1864AB;background:#DBEAFE;padding:6px 12px;border-radius:99px;text-decoration:none"><i class="ti ti-external-link" style="font-size:14px"></i>Portal SINAN — todas as fichas</a>
+    </div>
+    <div class="items-list" id="list-notificacao"></div>
+    <div class="empty-state" id="empty-notificacao" style="display:none"><i class="ti ti-search-off"></i>Nenhum resultado.</div>
+  </div>
+</div>
+
+<!-- FLUXOGRAMAS -->
+<div class="page" id="page-fluxogramas">
+  <div class="section-wrap">
+    <div class="section-search"><i class="ti ti-search"></i><input type="text" id="search-fluxogramas" placeholder="Buscar fluxograma..." oninput="filterList('fluxogramas')"></div>
+    <div class="list-head"><h3>Fluxogramas do setor</h3><div class="line"></div><div class="list-count" id="count-fluxogramas">6</div></div>
+    <div class="items-list" id="list-fluxogramas"></div>
+    <div class="empty-state" id="empty-fluxogramas" style="display:none"><i class="ti ti-search-off"></i>Nenhum resultado.</div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-hd-icon" id="m-icon"><i class="ti ti-file"></i></div>
+      <div><div class="modal-hd-title" id="m-title">—</div><div class="modal-hd-sub" id="m-sub">—</div></div>
+      <button class="modal-close" onclick="closeModal()" aria-label="Fechar"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-bd" id="m-body"></div>
+  </div>
+</div>
+
+<script>
+/* ══ DATA ══ */
+const pops = [
+  {id:1,name:"Triagem de Manchester",icon:"ti-clipboard-list",tag:"Triagem",objetivo:"Classificar o risco do paciente e priorizar o atendimento conforme urgência clínica.",passos:["Recepcionar o paciente e realizar identificação","Avaliar queixa principal e sinais vitais iniciais (PA, FC, FR, Temp, SpO₂)","Aplicar discriminadores do Protocolo de Manchester","Atribuir cor: Vermelho, Laranja, Amarelo, Verde ou Azul","Registrar classificação e horário no sistema","Encaminhar para área de atendimento correspondente"],alerta:"Vermelho: imediato. Laranja: ≤10 min. Amarelo: ≤60 min."},
+  {id:2,name:"PCR / Ressuscitação Cardiopulmonar",icon:"ti-heart-rate-monitor",tag:"Emergência",objetivo:"Restabelecer a circulação e respiração espontânea em parada cardiorrespiratória.",passos:["Confirmar inconsciência e chamar por ajuda","Acionar código de emergência (número interno BHCL)","Iniciar RCP: 30 compressões + 2 ventilações (C-A-B)","Posicionar DEA e seguir orientações","Acesso venoso: adrenalina 1mg IV/IO a cada 3–5 min","Documentar horário, ritmo e medicações"],alerta:"Compressões: profundidade 5–6 cm, frequência 100–120/min. Minimizar interrupções."},
+  {id:3,name:"Administração de Medicamentos",icon:"ti-pill",tag:"Medicação",objetivo:"Garantir a administração segura conforme os 9 certos.",passos:["Verificar os 9 certos: paciente, medicamento, dose, via, hora, validade, registro, ação, resposta","Higienizar as mãos antes e após","Checar alergias e prescrição vigente","Preparar em área limpa com técnica asséptica","Identificar paciente com 2 identificadores","Administrar, registrar e monitorar reações"],alerta:"Medicamentos de alta vigilância exigem dupla checagem."},
+  {id:4,name:"Controle de Sinais Vitais",icon:"ti-activity",tag:"Monitorização",objetivo:"Monitorar parâmetros fisiológicos para detectar alterações precoces.",passos:["Reunir equipamentos: termômetro, oxímetro, esfigmomanômetro","Posicionar o paciente adequadamente","Aferir: PA (ambos os braços na 1ª vez), FC, FR, Temp, SpO₂ e Dor (EVA)","Comparar com valores basais","Registrar no prontuário com data e horário","Comunicar ao médico qualquer alteração"],alerta:"PS: aferição a cada 1h para estáveis; contínuo para instáveis."},
+  {id:5,name:"Acesso Venoso Periférico",icon:"ti-droplet",tag:"Procedimento",objetivo:"Instalar cateter venoso periférico para infusão de soluções.",passos:["Higienizar mãos e separar materiais","Selecionar veia e aplicar tourniquet 10–15 cm acima","Antissepsia com clorexidina ou álcool 70°","Inserir cateter a 15–30° com bisel para cima","Confirmar refluxo, avançar o cateter, remover agulha","Fixar, lavar com SF 0,9% e registrar"],alerta:"Trocar acesso a cada 72–96h ou com sinais flogísticos."},
+  {id:6,name:"Trauma / Imobilização",icon:"ti-first-aid-kit",tag:"Trauma",objetivo:"Avaliar e estabilizar paciente vítima de trauma.",passos:["Avaliação primária (ABCDE do trauma)","Controlar hemorragia com pressão direta ou torniquete","Imobilizar coluna cervical com colar adequado","FAST ou avaliação abdominal","Transferir em prancha com rolamento a 4 profissionais","Monitorar Glasgow continuamente"],alerta:"Não remover o colar cervical sem descarte radiológico pelo médico."},
+  {id:7,name:"Dor Torácica / IAM",icon:"ti-heart",tag:"Cardiologia",objetivo:"Identificar e conduzir precocemente a síndrome coronariana aguda.",passos:["ECG 12 derivações em ≤10 min da chegada","Monitorização contínua: ECG, SpO₂, PA","Colher troponina e CK-MB","AAS 200–300 mg VO se sem contraindicação (por prescrição)","Notificar médico com resultado do ECG imediatamente","Preparar para cateterismo se indicado"],alerta:"IAM com supra: meta de reperfusão em ≤90 min (tempo porta-balão)."},
+  {id:8,name:"Crise Convulsiva",icon:"ti-brain",tag:"Neurologia",objetivo:"Garantir segurança e tratar a crise, prevenindo lesões e hipóxia.",passos:["Proteger de quedas — não restringir movimentos","Decúbito lateral para evitar broncoaspiração","Cronometrar e registrar características da crise","O₂ por máscara se SpO₂ < 94%","Diazepam 0,2 mg/kg IV lento (máx 10 mg) por prescrição","Crise > 5 min: acionar médico para estado de mal"],alerta:"Nunca introduzir objetos na boca. Crise > 5 min = emergência neurológica."},
+  {id:9,name:"Hipoglicemia",icon:"ti-droplet-half-2",tag:"Endocrinologia",objetivo:"Corrigir hipoglicemia rapidamente para prevenir danos neurológicos.",passos:["Confirmar glicemia capilar (< 70 mg/dL)","Consciente: 15 g de carboidrato de absorção rápida","Inconsciente: glicose 50% 40–60 mL IV","Remensurar após 15 minutos","Se persistência: repetir e acionar médico","Investigar causa e educar o paciente"],alerta:"Glicemia < 54 mg/dL = grave. Não oferecer VO com consciência reduzida."},
+  {id:10,name:"Cateterismo Vesical",icon:"ti-wave-sine",tag:"Procedimento",objetivo:"Drenar a bexiga com segurança, minimizando risco de ITU.",passos:["Reunir kit de sondagem e sonda calibre adequado","Higienizar mãos e paramentar com luvas estéreis","Higiene íntima e antissepsia com clorexidina","Inserir sonda com técnica asséptica","Insuflar balão com 10 mL de água destilada","Fixar na coxa e conectar à bolsa abaixo da bexiga"],alerta:"Avaliar necessidade diariamente. Retirar precocemente para reduzir risco de ITU."},
+  {id:11,name:"Manejo de Febre na Triagem Pediátrica",icon:"ti-temperature",tag:"Pediatria",pdf:"https://drive.google.com/file/d/1Q90dCYBA92uG1DRugGEL4R8kcMtfBvrS/view?usp=sharing",objetivo:"Padronizar o atendimento e o manejo farmacológico da febre em pacientes pediátricos (0–12 anos) durante a triagem, utilizando o Sistema de Triagem de Manchester (STM) como ferramenta de classificação de risco. Febre definida como temperatura axilar ≥ 37,5 °C.",passos:["Aferir sinais vitais (Temp, FC, FR, SpO₂) e pesar a criança","Aplicar discriminadores do STM — a febre isolada NÃO define a cor de triagem","Confirmar febre ≥ 37,5 °C axilar + checar alergias e uso prévio de antitérmico","<strong>Dipirona Gotas (PREFERENCIAL):</strong> 25 mg/kg/dose (0,5 mL/kg) VO ou SNE — a cada 6h (máx 4 doses/dia)","<strong>Paracetamol Gotas (ALTERNATIVA se Dipirona contraindicada):</strong> 10–15 mg/kg/dose VO — a cada 6h (máx 5 doses/dia). <em>Jamais associar os dois simultaneamente.</em>","Medidas não farmacológicas: retirar roupas em excesso, hidratação oral, banho morno — NÃO usar álcool ou água gelada","Registrar no prontuário: medicamento, dose em mg e mL, via, horário e classificação Manchester","Reavaliar temperatura em 30–60 min. Piora clínica ou sem melhora em 60 min → comunicar médico imediatamente","<strong>Sinais de alerta para escalonamento imediato:</strong> febre ≥ 40,5 °C ou hipotermia < 35 °C; lactente < 3 meses com qualquer febre; convulsão febril; petéquias/púrpura; rigidez de nuca; SpO₂ < 95%; sinais de choque"],alerta:"POP-PED-001 v1.0 · Dipirona: dose pelo peso atual; contraindicada em < 3 meses ou < 5 kg; não associar com Paracetamol. Escalonar imediatamente se febre ≥ 40,5 °C, lactente < 3 meses, convulsão febril ou sinais de choque."}
+];
+
+const impressos = [
+  {id:9,icon:"ti-virus",name:"Laudo de Teste Rápido",sub:"Resultado de testes rápidos (antígeno/sorologia)",campos:["Identificação do paciente","Data e hora da coleta","Tipo de teste realizado","Lote e validade do kit","Resultado (reagente/não reagente/inconclusivo)","Responsável técnico pela leitura","Assinatura e COREN"],obs:"Repetir teste se resultado inconclusivo. Registrar lote para rastreabilidade.",pdf:"https://drive.google.com/file/d/1JIBBX6UgDjwHGW4nOjAE9jxTzNBdBqEa/view?usp=drive_link"},
+  {id:10,icon:"ti-shield-virus",name:"Laudo de COVID-19",sub:"Resultado de testagem para COVID-19",campos:["Identificação do paciente","Data e hora da coleta","Tipo de amostra (swab nasofaríngeo/orofaríngeo)","Método (RT-PCR/antígeno)","Resultado","Sintomas apresentados e data de início","Responsável técnico","Assinatura e COREN"],obs:"Notificar conforme fluxo de Notificação Compulsória se resultado positivo."},
+  {id:11,icon:"ti-book",name:"Exames de Laboratório",sub:"Capa e solicitação de exames laboratoriais",campos:["Capa: identificação do paciente e setor","Exames solicitados (marcar)","Data e hora da coleta","Material coletado","Responsável pela coleta","Observações clínicas relevantes","Assinatura do médico solicitante"],obs:"Capa deve acompanhar todas as amostras enviadas ao laboratório.",pdf:"https://drive.google.com/file/d/1enIYMIYAnGRCykkisSWbCgrXII0YuLU-/view?usp=drive_link"},
+  {id:13,icon:"ti-book",name:"Exames de Laboratório (pag livro)",sub:"Solicitação complementar de exames laboratoriais",campos:["Capa: identificação do paciente e setor","Exames solicitados (marcar)","Data e hora da coleta","Material coletado","Responsável pela coleta","Observações clínicas relevantes","Assinatura do médico solicitante"],obs:"Capa deve acompanhar todas as amostras enviadas ao laboratório.",pdf:"https://drive.google.com/file/d/1VpCzc8JfUWMlYDqUjasykvcNtV534nWs/view?usp=drive_link"},
+  {id:12,icon:"ti-temperature",name:"Controle de Temperatura",sub:"Registro de temperatura de equipamentos/ambientes",campos:["Identificação do equipamento/local","Data e horário da aferição","Temperatura registrada (°C)","Faixa de referência esperada","Conformidade (dentro/fora da faixa)","Ação corretiva se fora da faixa","Responsável e assinatura"],obs:"Registrar conforme periodicidade definida (geladeiras de medicamentos: 2x ao dia). Comunicar imediatamente se fora da faixa.",pdf:"https://drive.google.com/file/d/1QI2Pu30xDd-JLzHfXvhCJsHg4V8-Yao4/view?usp=drive_link"}
+];
+
+/* 77 itens — links SINAN verificados diretamente nas páginas oficiais */
+const BASE = "http://portalsinan.saude.gov.br/images/documentos/Agravos/";
+const notificacoes = [
+  {id:1,num:"01a",name:"Acidente de trabalho com exposição a material biológico",sub:"Saúde do trabalhador",urgencia:"semanal",cid:"Z20.9",
+    sinan_page:"http://portalsinan.saude.gov.br/drt-exposicao-a-material-biologico",
+    pdf:BASE+"Exposicao_Material_Biologico/Exposicao_mat_bio_v5.pdf"},
+  {id:2,num:"01b",name:"Acidente de trabalho grave / fatal / criança e adolescente",sub:"Saúde do trabalhador",urgencia:"imediata_sms",cid:"W00-X59",
+    sinan_page:"http://portalsinan.saude.gov.br/drt-acidente-de-trabalho-grave",
+    pdf:BASE+"AT_Grave/AT_grave_v5.pdf"},
+  {id:3,num:"02",name:"Acidente por animal peçonhento",sub:"Zoonose",urgencia:"imediata_sms",cid:"T63",
+    sinan_page:"http://portalsinan.saude.gov.br/acidente-por-animais-peconhentos",
+    pdf:BASE+"AAP/Animais_Peconhentos_v5.pdf"},
+  {id:4,num:"03",name:"Atendimento Antirrábico (animal potencialmente transmissor da raiva)",sub:"Zoonose · Profilaxia pré e pós-exposição",urgencia:"imediata_sms",cid:"Z20.3",
+    sinan_page:"http://portalsinan.saude.gov.br/atendimento-antirrabico",
+    pdf:"http://portalsinan.saude.gov.br/images/documentos/Agravos/Atendimento%20Anti-rabico/anti_rabico_v5.pdf"},
+  {id:5,num:"04",name:"Anomalias congênitas",sub:"Saúde materno-infantil · Incluída em jan/2026",urgencia:"semanal",cid:"Q00-Q99",
+    sinan_page:null,pdf:null},
+  {id:6,num:"05",name:"Botulismo",sub:"Emergência · Notificação imediata MS/SES/SMS",urgencia:"imediata_all",cid:"A05.1",
+    sinan_page:"http://portalsinan.saude.gov.br/botulismo",
+    pdf:BASE+"Botulismo/Botulismo_v5.pdf"},
+  {id:7,num:"06",name:"Câncer relacionado ao trabalho",sub:"Saúde do trabalhador",urgencia:"semanal",cid:"C00-D48",
+    sinan_page:"http://portalsinan.saude.gov.br/drt-cancer-relacionado-ao-trabalho",
+    pdf:BASE+"Cancer_Trabalho/Cancer_trabalho_v5.pdf"},
+  {id:8,num:"07",name:"Cólera",sub:"Emergência · Notificação imediata MS/SES/SMS",urgencia:"imediata_all",cid:"A00",
+    sinan_page:"http://portalsinan.saude.gov.br/colera",
+    pdf:BASE+"Colera/Colera_v5.pdf"},
+  {id:9,num:"08",name:"Coqueluche",sub:"Imunizável · Notificação imediata SES/SMS",urgencia:"imediata_ses",cid:"A37",
+    sinan_page:"http://portalsinan.saude.gov.br/coqueluche",
+    pdf:BASE+"Coqueluche/Coqueluche_v5.pdf"},
+  {id:10,num:"09",name:"Covid-19",sub:"Emergência · Notificação imediata MS/SES/SMS",urgencia:"imediata_all",cid:"U07.1",
+    sinan_page:null,pdf:null},
+  {id:11,num:"10a",name:"Dengue – Casos",sub:"Arbovirose · Notificação semanal",urgencia:"semanal",cid:"A90-A91",
+    sinan_page:"http://portalsinan.saude.gov.br/dengue",
+    pdf:BASE+"Dengue/Dengue_Chikungunya_v5.pdf"},
+  {id:12,num:"10b",name:"Dengue – Óbitos",sub:"Arbovirose · Notificação imediata MS/SES/SMS",urgencia:"imediata_all",cid:"A90-A91",
+    sinan_page:"http://portalsinan.saude.gov.br/dengue",
+    pdf:BASE+"Dengue/Dengue_Chikungunya_v5.pdf"},
+  {id:13,num:"11",name:"Dermatose ocupacional",sub:"Saúde do trabalhador",urgencia:"semanal",cid:"L00-L99",
+    sinan_page:"http://portalsinan.saude.gov.br/drt-dermatoses-ocupacionais",
+    pdf:BASE+"Dermatoses/Dermatoses_v5.pdf"},
+  {id:14,num:"12",name:"Difteria",sub:"Imunizável · Notificação imediata SES/SMS",urgencia:"imediata_ses",cid:"A36",
+    sinan_page:"http://portalsinan.saude.gov.br/difteria",
+    pdf:BASE+"Difteria/Difteria_v5.pdf"},
+  {id:15,num:"13",name:"Distúrbio de voz relacionado ao trabalho",sub:"Saúde do trabalhador",urgencia:"semanal",cid:"R49",
+    sinan_page:null,pdf:null},
+  {id:16,num:"14a",name:"Doença de Chagas Aguda",sub:"Notificação imediata SES/SMS",urgencia:"imediata_ses",cid:"B57.0",
+    sinan_page:"http://portalsinan.saude.gov.br/doenca-de-chagas-aguda",
+    pdf:BASE+"Chagas/Chagas_v5.pdf"},
+  {id:17,num:"14b",name:"Doença de Chagas Crônica",sub:"Notificação semanal",urgencia:"semanal",cid:"B57.2",
+    sinan_page:"http://portalsinan.saude.gov.br/doenca-de-chagas-aguda",
+    pdf:BASE+"Chagas/Chagas_v5.pdf"},
+  {id:18,num:"15",name:"Doença de Creutzfeldt-Jakob (DCJ)",sub:"Notificação semanal",urgencia:"semanal",cid:"A81.0",
+    sinan_page:null,pdf:null},
+  {id:19,num:"16",name:"Doença Falciforme",sub:"Hematologia · Notificação semanal",urgencia:"semanal",cid:"D57",
+    sinan_page:null,pdf:null},
+  {id:20,num:"17a",name:"Doença invasiva por Haemophilus influenzae",sub:"Imunizável · Notificação imediata SES/SMS",urgencia:"imediata_ses",cid:"G00.0",
+    sinan_page:"http://portalsinan.saude.gov.br/meningite",
+    pdf:BASE+"Meningite/Meningite_v5.pdf"},
+  {id:21,num:"17b",name:"Doença meningocócica e outras meningites",sub:"Emergência · Notificação imediata SES/SMS",urgencia:"imediata_ses",cid:"G00-G03",
+    sinan_page:"http://portalsinan.saude.gov.br/meningite",
+    pdf:BASE+"Meningite/Meningite_v5.pdf"},
+  {id:22,num:"18",name:"Doenças com suspeita de disseminação intencional (Antraz, Tularemia, Varíola)",sub:"Bioterrorismo · Notificação imediata MS/SES/SMS",urgencia:"imediata_all",cid:"A22/A21/B03",
+    sinan_page:null,pdf:null},
+  {id:23,num:"19",name:"Doenças febris hemorrágicas emergentes (Arenavírus, Ebola, Marburg, Lassa)",sub:"Emergência internacional · MS/SES/SMS",urgencia:"imediata_all",cid:"A96/A98",
+    sinan_page:null,pdf:null},
+  {id:24,num:"20a",name:"Doença aguda pelo vírus Zika",sub:"Arbovirose · Semanal",urgencia:"semanal",cid:"A92.8",
+    sinan_page:"http://portalsinan.saude.gov.br/zika",
+    pdf:BASE+"Zika/Zika_v5.pdf"},
+  {id:25,num:"20b",name:"Doença aguda pelo vírus Zika em gestante",sub:"Notificação imediata SES/SMS",urgencia:"imediata_ses",cid:"A92.8",
+    sinan_page:"http://portalsinan.saude.gov.br/zika",
+    pdf:BASE+"Zika/Zika_v5.pdf"},
+  {id:26,num:"20c",name:"Óbito com suspeita de Zika",sub:"Notificação imediata MS/SES/SMS",urgencia:"imediata_all",cid:"A92.8",
+    sinan_page:"http://portalsinan.saude.gov.br/zika",
+    pdf:BASE+"Zika/Zika_v5.pdf"},
+  {id:27,num:"20d",name:"Síndrome congênita associada ao vírus Zika",sub:"Semanal",urgencia:"semanal",cid:"A92.8",
+    sinan_page:"http://portalsinan.saude.gov.br/zika",
+    pdf:BASE+"Zika/Zika_v5.pdf"},
+  {id:28,num:"21",name:"Esporotricose humana",sub:"Micose · Semanal",urgencia:"semanal",cid:"B42",
+    sinan_page:null,pdf:null},
+  {id:29,num:"22",name:"Esquistossomose",sub:"Parasitose · Semanal",urgencia:"semanal",cid:"B65",
+    sinan_page:"http://portalsinan.saude.gov.br/esquistossomose",
+    pdf:BASE+"Esquistossomose/Esquistossomose_v5.pdf"},
+  {id:30,num:"23",name:"Evento de Saúde Pública (ESP)",sub:"Ameaça à saúde pública · MS/SES/SMS",urgencia:"imediata_all",cid:"—",
+    sinan_page:null,pdf:null},
+  {id:31,num:"24",name:"Eventos adversos graves ou óbitos pós vacinação",sub:"Farmacovigilância · MS/SES/SMS",urgencia:"imediata_all",cid:"Y59.9",
+    sinan_page:null,pdf:null},
+  {id:32,num:"25",name:"Febre Amarela",sub:"Emergência · MS/SES/SMS",urgencia:"imediata_all",cid:"A95",
+    sinan_page:"http://portalsinan.saude.gov.br/febre-amarela",
+    pdf:BASE+"Febre_Amarela/Febre_Amarela_v5.pdf"},
+  {id:33,num:"26a",name:"Febre de Chikungunya",sub:"Arbovirose · Semanal",urgencia:"semanal",cid:"A92.0",
+    sinan_page:"http://portalsinan.saude.gov.br/chikungunya",
+    pdf:BASE+"Dengue/Dengue_Chikungunya_v5.pdf"},
+  {id:34,num:"26b",name:"Febre de Chikungunya em áreas sem transmissão",sub:"Notificação imediata MS/SES/SMS",urgencia:"imediata_all",cid:"A92.0",
+    sinan_page:"http://portalsinan.saude.gov.br/chikungunya",
+    pdf:BASE+"Dengue/Dengue_Chikungunya_v5.pdf"},
+  {id:35,num:"26c",name:"Óbito com suspeita de Chikungunya",sub:"Notificação imediata MS/SES/SMS",urgencia:"imediata_all",cid:"A92.0",
+    sinan_page:"http://portalsinan.saude.gov.br/chikungunya",
+    pdf:BASE+"Dengue/Dengue_Chikungunya_v5.pdf"},
+  {id:36,num:"27",name:"Febre do Nilo Ocidental e outras arboviroses",sub:"Emergência · MS/SES/SMS",urgencia:"imediata_all",cid:"A92.3",
+    sinan_page:"http://portalsinan.saude.gov.br/febre-do-nilo",
+    pdf:null},
+  {id:37,num:"28",name:"Febre Maculosa e outras Riquetisioses",sub:"Zoonose · MS/SES/SMS",urgencia:"imediata_all",cid:"A77",
+    sinan_page:"http://portalsinan.saude.gov.br/febre-maculosa",
+    pdf:BASE+"Febre_Maculosa/Febre_Maculosa_v5.pdf"},
+  {id:38,num:"29",name:"Febre Tifoide",sub:"Notificação imediata SES/SMS",urgencia:"imediata_ses",cid:"A01.0",
+    sinan_page:"http://portalsinan.saude.gov.br/febre-tifoide",
+    pdf:BASE+"Febre_Tifoide/Febre_Tifoide_v5.pdf"},
+  {id:39,num:"30",name:"Hanseníase",sub:"Eliminação · Semanal",urgencia:"semanal",cid:"A30",
+    sinan_page:"http://portalsinan.saude.gov.br/hanseniase",
+    pdf:BASE+"Hanseniase/Hanseniase_v5.pdf"},
+  {id:40,num:"31",name:"Hantavirose",sub:"Zoonose · MS/SES/SMS",urgencia:"imediata_all",cid:"B33.4",
+    sinan_page:"http://portalsinan.saude.gov.br/hantavirose",
+    pdf:BASE+"Hantavirose/Hantavirose_v5.pdf"},
+  {id:41,num:"32",name:"Hepatites virais",sub:"Semanal",urgencia:"semanal",cid:"B15-B19",
+    sinan_page:"http://portalsinan.saude.gov.br/hepatites-virais",
+    pdf:BASE+"Hepatite/Hepatite_v5.pdf"},
+  {id:42,num:"33",name:"Hepatite B em gestante / criança exposta",sub:"Transmissão vertical · Semanal",urgencia:"semanal",cid:"B16",
+    sinan_page:"http://portalsinan.saude.gov.br/hepatites-virais",
+    pdf:BASE+"Hepatite/Hepatite_v5.pdf"},
+  {id:43,num:"34",name:"HIV/AIDS",sub:"IST · Semanal",urgencia:"semanal",cid:"B20-B24",
+    sinan_page:"http://portalsinan.saude.gov.br/aids-adulto",
+    pdf:BASE+"AidsAdulto/Aids_adulto_v5.pdf"},
+  {id:44,num:"35",name:"HIV em gestante / criança exposta",sub:"Transmissão vertical · Semanal",urgencia:"semanal",cid:"Z21",
+    sinan_page:"http://portalsinan.saude.gov.br/gestante-hiv",
+    pdf:BASE+"HIV_Gestante/HIV_gestante_v5.pdf"},
+  {id:45,num:"36",name:"Infecção pelo HIV",sub:"IST · Semanal",urgencia:"semanal",cid:"Z21",
+    sinan_page:"http://portalsinan.saude.gov.br/aids-adulto",
+    pdf:BASE+"AidsAdulto/Aids_adulto_v5.pdf"},
+  {id:46,num:"37",name:"Infecção pelo vírus HTLV",sub:"Semanal",urgencia:"semanal",cid:"B33.3",
+    sinan_page:null,pdf:null},
+  {id:47,num:"38",name:"HTLV em gestante / criança exposta",sub:"Transmissão vertical · Semanal",urgencia:"semanal",cid:"B33.3",
+    sinan_page:null,pdf:null},
+  {id:48,num:"39",name:"Influenza humana por novo subtipo viral",sub:"Pandemia · MS/SES/SMS",urgencia:"imediata_all",cid:"J09",
+    sinan_page:"http://portalsinan.saude.gov.br/influenza",
+    pdf:null},
+  {id:49,num:"40",name:"Intoxicação exógena (agrotóxicos, gases, metais pesados)",sub:"Semanal",urgencia:"semanal",cid:"T36-T65",
+    sinan_page:"http://portalsinan.saude.gov.br/intoxicacao-exogena",
+    pdf:BASE+"Intoxicacao_Exogena/Intoxicacao_Exogena_v5.pdf"},
+  {id:50,num:"41",name:"Leishmaniose Tegumentar Americana",sub:"Parasitose · Semanal",urgencia:"semanal",cid:"B55.1",
+    sinan_page:"http://portalsinan.saude.gov.br/leishmaniose-tegumentar-americana",
+    pdf:BASE+"LTA/LTA_v5.pdf"},
+  {id:51,num:"42",name:"Leishmaniose Visceral",sub:"Parasitose · Semanal",urgencia:"semanal",cid:"B55.0",
+    sinan_page:"http://portalsinan.saude.gov.br/leishmaniose-visceral",
+    pdf:BASE+"LV/LV_v5.pdf"},
+  {id:52,num:"43",name:"Leptospirose",sub:"Zoonose · Notificação imediata SMS",urgencia:"imediata_sms",cid:"A27",
+    sinan_page:"http://portalsinan.saude.gov.br/leptospirose",
+    pdf:BASE+"Leptospirose/Leptospirose_v5.pdf"},
+  {id:53,num:"44",name:"LER/DORT",sub:"Saúde do trabalhador · Semanal",urgencia:"semanal",cid:"M60-M79",
+    sinan_page:"http://portalsinan.saude.gov.br/drt-ler-dort",
+    pdf:BASE+"LER_DORT/LER_DORT_v5.pdf"},
+  {id:54,num:"45a",name:"Malária na região amazônica",sub:"Semanal",urgencia:"semanal",cid:"B50-B54",
+    sinan_page:"http://portalsinan.saude.gov.br/malaria",
+    pdf:BASE+"Malaria/Malaria_v5.pdf"},
+  {id:55,num:"45b",name:"Malária na região extra-amazônica",sub:"Notificação imediata MS/SES/SMS",urgencia:"imediata_all",cid:"B50-B54",
+    sinan_page:"http://portalsinan.saude.gov.br/malaria",
+    pdf:BASE+"Malaria/Malaria_v5.pdf"},
+  {id:56,num:"46",name:"Monkeypox (varíola dos macacos)",sub:"Emergência · MS/SES/SMS",urgencia:"imediata_all",cid:"B04",
+    sinan_page:null,pdf:null},
+  {id:57,num:"47",name:"Óbito infantil e materno",sub:"Semanal",urgencia:"semanal",cid:"P00-P96/O00-O99",
+    sinan_page:null,pdf:null},
+  {id:58,num:"48",name:"Perda auditiva relacionada ao trabalho (PAIR)",sub:"Saúde do trabalhador · Semanal",urgencia:"semanal",cid:"H83.3",
+    sinan_page:"http://portalsinan.saude.gov.br/drt-pair",
+    pdf:BASE+"PAIR/PAIR_v5.pdf"},
+  {id:59,num:"49",name:"Pneumoconioses relacionadas ao trabalho",sub:"Saúde do trabalhador · Semanal",urgencia:"semanal",cid:"J60-J67",
+    sinan_page:"http://portalsinan.saude.gov.br/drt-pneumoconiose",
+    pdf:BASE+"Pneumoconiose/Pneumoconiose_v5.pdf"},
+  {id:60,num:"50",name:"Peste",sub:"Emergência · MS/SES/SMS",urgencia:"imediata_all",cid:"A20",
+    sinan_page:"http://portalsinan.saude.gov.br/peste",
+    pdf:BASE+"Peste/Peste_v5.pdf"},
+  {id:61,num:"51",name:"Poliomielite por poliovírus selvagem",sub:"Erradicação · MS/SES/SMS",urgencia:"imediata_all",cid:"A80",
+    sinan_page:"http://portalsinan.saude.gov.br/paralisia-flacida-aguda-poliomielite",
+    pdf:BASE+"PFA/PFA_v5.pdf"},
+  {id:62,num:"52",name:"Raiva humana",sub:"Zoonose fatal · MS/SES/SMS",urgencia:"imediata_all",cid:"A82",
+    sinan_page:"http://portalsinan.saude.gov.br/raiva-humana",
+    pdf:BASE+"Raiva_Humana/Raiva_humana_v5.pdf"},
+  {id:63,num:"53",name:"Síndrome da Rubéola Congênita",sub:"Imunizável · MS/SES/SMS",urgencia:"imediata_all",cid:"P35.0",
+    sinan_page:"http://portalsinan.saude.gov.br/sindrome-da-rubeola-congenita",
+    pdf:BASE+"SRC/SRC_v5.pdf"},
+  {id:64,num:"54",name:"Doenças exantemáticas (Sarampo e Rubéola)",sub:"Imunizáveis · MS/SES/SMS",urgencia:"imediata_all",cid:"B05/B06",
+    sinan_page:"http://portalsinan.saude.gov.br/sarampo",
+    pdf:BASE+"Sarampo/Sarampo_v5.pdf"},
+  {id:65,num:"55",name:"Sífilis adquirida, congênita e em gestante",sub:"IST · Semanal",urgencia:"semanal",cid:"A50-A53",
+    sinan_page:"http://portalsinan.saude.gov.br/sifilis-congenita",
+    pdf:BASE+"Sifilis_Congenita/Sifilis_congenita_v5.pdf"},
+  {id:66,num:"56",name:"Síndrome da Paralisia Flácida Aguda",sub:"MS/SES/SMS",urgencia:"imediata_all",cid:"G82",
+    sinan_page:"http://portalsinan.saude.gov.br/paralisia-flacida-aguda-poliomielite",
+    pdf:BASE+"PFA/PFA_v5.pdf"},
+  {id:67,num:"57",name:"Síndrome Inflamatória Multissistêmica em Adultos (SIM-A)",sub:"Covid-19 · MS/SES/SMS",urgencia:"imediata_all",cid:"U10.9",
+    sinan_page:null,pdf:null},
+  {id:68,num:"58",name:"Síndrome Inflamatória Multissistêmica Pediátrica (SIM-P)",sub:"Covid-19 · MS/SES/SMS",urgencia:"imediata_all",cid:"U10.9",
+    sinan_page:null,pdf:null},
+  {id:69,num:"59",name:"Síndrome Respiratória Aguda Grave (SRAG)",sub:"SARS-CoV / MERS-CoV / SARS-CoV-2 · MS/SES/SMS",urgencia:"imediata_all",cid:"U07.1",
+    sinan_page:null,pdf:null},
+  {id:70,num:"60",name:"Síndrome Gripal suspeita de Covid-19",sub:"MS/SES/SMS",urgencia:"imediata_all",cid:"J11",
+    sinan_page:null,pdf:null},
+  {id:71,num:"61",name:"Tétano acidental e neonatal",sub:"Imunizável · Notificação imediata SMS",urgencia:"imediata_sms",cid:"A33-A35",
+    sinan_page:"http://portalsinan.saude.gov.br/tetano-acidental",
+    pdf:BASE+"Tetano_Acidental/Tetano_acidental_v5.pdf"},
+  {id:72,num:"62",name:"Toxoplasmose gestacional e congênita",sub:"Transmissão vertical · Semanal",urgencia:"semanal",cid:"P37.1",
+    sinan_page:null,pdf:null},
+  {id:73,num:"63",name:"Transtornos mentais relacionados ao trabalho",sub:"Saúde do trabalhador · Semanal",urgencia:"semanal",cid:"F00-F99",
+    sinan_page:"http://portalsinan.saude.gov.br/drt-transtorno-mental",
+    pdf:BASE+"Transtorno_Mental/Transtorno_mental_v5.pdf"},
+  {id:74,num:"64",name:"Tuberculose",sub:"Eliminação · Semanal",urgencia:"semanal",cid:"A15-A19",
+    sinan_page:"http://portalsinan.saude.gov.br/tuberculose",
+    pdf:BASE+"Tuberculose/Tuberculose_v5.pdf"},
+  {id:75,num:"65",name:"Varicela – caso grave internado ou óbito",sub:"Imunizável · Notificação imediata SES/SMS",urgencia:"imediata_ses",cid:"B01",
+    sinan_page:null,pdf:null},
+  {id:76,num:"66a",name:"Violência doméstica e/ou outras violências",sub:"Semanal",urgencia:"semanal",cid:"X85-Y09",
+    sinan_page:"http://portalsinan.saude.gov.br/violencia-interpessoal-autoprovocada",
+    pdf:BASE+"Violencia/Violencia_interpessoal_v5.pdf"},
+  {id:77,num:"66b",name:"Violência sexual e tentativa de suicídio",sub:"Notificação imediata SMS",urgencia:"imediata_sms",cid:"X60-X84",
+    sinan_page:"http://portalsinan.saude.gov.br/violencia-interpessoal-autoprovocada",
+    pdf:BASE+"Violencia/Violencia_interpessoal_v5.pdf"}
+];
+
+const urgLabels = {
+  imediata_all:{label:"Imediata – MS/SES/SMS",cls:"badge-red"},
+  imediata_ses:{label:"Imediata – SES/SMS",cls:"badge-red"},
+  imediata_sms:{label:"Imediata – SMS",cls:"badge-amber"},
+  semanal:{label:"Semanal",cls:"badge-blue"}
+};
+
+const fluxogramas = [
+  {id:1,icon:"ti-door-enter",name:"Fluxo de Admissão no Pronto Socorro",sub:"Da chegada à alocação no setor",etapas:["Chegada → Recepção (identificação e ficha)","Triagem de Manchester → Classificação por cor","Encaminhamento: Vermelho (emergência) / Laranja-Amarelo (prioritário) / Verde-Azul (espera)","Avaliação médica → Exames","Conduta: alta / internação / transferência","Registro no sistema BHCL"],obs:"Meta: triagem em ≤ 10 min da chegada para todas as categorias."},
+  {id:2,icon:"ti-heart-rate-monitor",name:"Fluxo de Atendimento à PCR",sub:"Parada cardiorrespiratória intra-hospitalar",etapas:["Identificação da PCR → ajuda + código azul","RCP imediato (100–120/min)","Carrinho de emergência + DEA/Monitor","Acesso venoso e via aérea avançada","Ritmo chocável → desfibrilar | não chocável → adrenalina","Ciclos de 2 min com checagem de ritmo","ROSC: cuidados pós-PCR","Documentar no formulário de PCR"],obs:"Pausas nas compressões: ≤ 10 seg."},
+  {id:3,icon:"ti-clipboard-list",name:"Fluxo de Triagem de Manchester",sub:"Classificação de risco · 5 níveis",etapas:["Acolhimento: queixa principal (discriminador-guia)","Sinais de alerta imediatos (airway, circulação, consciência)","Discriminador Manchester específico","Vermelho (imediato) / Laranja (10 min) / Amarelo (60 min) / Verde (120 min) / Azul (240 min)","Registrar classificação, horário e profissional","Reavaliar em espera conforme mudança clínica"],obs:"Triagem ≠ diagnóstico. Piora clínica = reclassificar."},
+  {id:4,icon:"ti-ambulance",name:"Fluxo de Transferência de Paciente",sub:"Inter ou intrahospitalar",etapas:["Médico indica transferência → CROSS","Documentação: relatório médico, exames, SADT","Checar estabilidade para transporte","Preparar medicamentos e equipamentos","Passagem ao profissional de transporte","Transporte com monitorização contínua","Confirmação de recebimento","Registro no sistema BHCL"],obs:"Pacientes críticos: médico acompanhante obrigatório."},
+  {id:5,icon:"ti-shield-check",name:"Fluxo de Prevenção e Controle de IRAS",sub:"Infecções relacionadas à assistência",etapas:["Higienização das mãos: 5 momentos da OMS","Paramentação: padrão / contato / gotículas / aerossóis","Checklist de inserção de dispositivos (CVC, SVD, TOT)","Avaliação diária de manutenção de dispositivos","Notificação de IRAS ao SCIH","Análise de indicadores pelo SCIH"],obs:"Higienização das mãos: medida mais efetiva contra IRAS."},
+  {id:6,icon:"ti-alert-triangle",name:"Fluxo de Notificação de Evento Adverso",sub:"Incidentes e quase-erros na assistência",etapas:["Identificar o evento (quase-erro, sem dano, com dano)","Garantir segurança imediata","Comunicar à chefia e médico responsável","Preencher Ficha de Evento Adverso (sistema BHCL)","Equipe de Segurança classifica o evento","Análise de causa-raiz se grave","Medidas corretivas e preventivas","Feedback à equipe"],obs:"Notificação sigilosa e não punitiva — objetivo é aprendizado."}
+];
+
+/* ══ NAV ══ */
+function goHome(){showPage('home');document.getElementById('breadcrumb').style.display='none';document.getElementById('backBtn').classList.add('hidden');}
+function openSection(id){
+  const names={pops:'POPs',impressos:'Impressos de Enfermagem',notificacao:'Notificação Compulsória',fluxogramas:'Fluxogramas'};
+  showPage(id);
+  document.getElementById('bc-section').textContent=names[id];
+  document.getElementById('breadcrumb').style.display='flex';
+  document.getElementById('backBtn').classList.remove('hidden');
+  renderSection(id);
+}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');window.scrollTo(0,0);}
+
+/* ══ RENDER ══ */
+function renderSection(id){
+  if(id==='pops')renderPops(pops);
+  else if(id==='impressos')renderList('impressos',impressos,'#1864AB','#DBEAFE');
+  else if(id==='notificacao')renderNotif(notificacoes);
+  else renderList('fluxogramas',fluxogramas,'#6D28D9','#EDE9FE');
+}
+function renderPops(list){
+  const el=document.getElementById('list-pops'),em=document.getElementById('empty-pops');
+  document.getElementById('count-pops').textContent=list.length;
+  if(!list.length){el.innerHTML='';em.style.display='block';return;}em.style.display='none';
+  el.innerHTML=list.map(p=>`<div class="pop-card" onclick="openModal('pops',${p.id})" tabindex="0" role="button" onkeydown="if(event.key==='Enter')openModal('pops',${p.id})"><div class="pop-icon"><i class="ti ${p.icon}" aria-hidden="true"></i></div><div class="pop-num">POP ${String(p.id).padStart(2,'0')}</div><div class="pop-name">${p.name}</div><div class="pop-tag">${p.tag}</div></div>`).join('');
+}
+function renderList(id,list,color,bg){
+  const el=document.getElementById('list-'+id),em=document.getElementById('empty-'+id);
+  document.getElementById('count-'+id).textContent=list.length;
+  if(!list.length){el.innerHTML='';em.style.display='block';return;}em.style.display='none';
+  el.innerHTML=list.map(p=>`<div class="list-item" onclick="openModal('${id}',${p.id})" tabindex="0" role="button" onkeydown="if(event.key==='Enter')openModal('${id}',${p.id})"><div class="list-icon" style="--item-color:${color};--item-bg:${bg}"><i class="ti ${p.icon}" aria-hidden="true"></i></div><div class="list-info"><div class="list-name">${p.name}</div><div class="list-sub">${p.sub}</div></div><i class="ti ti-chevron-right list-arrow" aria-hidden="true"></i></div>`).join('');
+}
+function renderNotif(list){
+  const el=document.getElementById('list-notificacao'),em=document.getElementById('empty-notificacao');
+  document.getElementById('count-notificacao').textContent=list.length;
+  if(!list.length){el.innerHTML='';em.style.display='block';return;}em.style.display='none';
+  el.innerHTML=list.map(p=>{
+    const u=urgLabels[p.urgencia]||urgLabels.semanal;
+    const hasPdf=!!(p.pdf||p.sinan_page);
+    return `<div class="list-item" onclick="openModal('notificacao',${p.id})" tabindex="0" role="button" onkeydown="if(event.key==='Enter')openModal('notificacao',${p.id})">
+      <div class="list-icon" style="--item-color:#B45309;--item-bg:#FEF3C7"><i class="ti ti-bell-ringing" aria-hidden="true"></i></div>
+      <div class="list-info">
+        <div class="list-name">${p.num}. ${p.name}</div>
+        <div class="list-meta">
+          <span class="badge ${u.cls}">${u.label}</span>
+          ${p.cid!=='—'?`<span class="badge badge-teal">CID ${p.cid}</span>`:''}
+          ${hasPdf?`<span class="badge badge-green"><i class="ti ti-file-type-pdf" style="font-size:10px;vertical-align:-1px"></i> Ficha SINAN</span>`:''}
+        </div>
+      </div>
+      <i class="ti ti-chevron-right list-arrow" aria-hidden="true"></i></div>`;
+  }).join('');
+}
+
+/* ══ FILTER ══ */
+function filterPops(){const q=document.getElementById('search-pops').value.toLowerCase();renderPops(q?pops.filter(p=>p.name.toLowerCase().includes(q)||p.tag.toLowerCase().includes(q)):pops);}
+function filterList(id){
+  const q=document.getElementById('search-'+id).value.toLowerCase();
+  if(id==='notificacao'){renderNotif(q?notificacoes.filter(p=>p.name.toLowerCase().includes(q)||p.sub.toLowerCase().includes(q)||p.cid.toLowerCase().includes(q)||p.num.includes(q)):notificacoes);}
+  else{const src=id==='impressos'?impressos:fluxogramas,c=id==='impressos'?'#1864AB':'#6D28D9',b=id==='impressos'?'#DBEAFE':'#EDE9FE';renderList(id,q?src.filter(p=>p.name.toLowerCase().includes(q)||p.sub.toLowerCase().includes(q)):src,c,b);}
+}
+
+/* ══ MODAL ══ */
+function openModal(section,id){
+  let item,html,sub;
+  if(section==='pops'){item=pops.find(x=>x.id===id);html=buildPopModal(item);sub=`POP ${String(id).padStart(2,'0')} · ${item.tag} · BHCL`;}
+  else if(section==='impressos'){item=impressos.find(x=>x.id===id);html=buildImpressoModal(item);sub='Impresso de Enfermagem · BHCL';}
+  else if(section==='notificacao'){item=notificacoes.find(x=>x.id===id);html=buildNotifModal(item);sub=`Agravo ${item.num} · Portaria GM/MS 10.175/2026`;}
+  else{item=fluxogramas.find(x=>x.id===id);html=buildFluxoModal(item);sub='Fluxograma · Pronto Socorro BHCL';}
+  document.getElementById('m-icon').innerHTML=`<i class="ti ${item.icon||'ti-bell-ringing'}"></i>`;
+  document.getElementById('m-title').textContent=item.name;
+  document.getElementById('m-sub').textContent=sub;
+  document.getElementById('m-body').innerHTML=html;
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function buildPopModal(p){return `<div class="m-label">Objetivo</div><div class="obj-box">${p.objetivo}</div><div class="m-label">Passos</div><div class="step-list">${p.passos.map((s,i)=>`<div class="step-item"><div class="step-n">${i+1}</div><span>${s}</span></div>`).join('')}</div><div class="alert-box"><strong>⚠ Atenção:</strong> ${p.alerta}</div>${p.pdf?`<div class="m-label" style="margin-top:16px">Documento Oficial</div><div class="sinan-links"><a href="${p.pdf}" target="_blank" class="sinan-btn primary"><i class="ti ti-file-type-pdf"></i><div class="btn-text">Abrir documento completo em PDF<span class="btn-sub">POP oficial carimbado · BHCL</span></div><i class="ti ti-external-link" style="font-size:14px;opacity:.7"></i></a></div>`:''}`;}
+function buildImpressoModal(p){return `<div class="m-label">Campos do formulário</div><div class="step-list">${p.campos.map((c,i)=>`<div class="step-item"><div class="step-n">${i+1}</div><span>${c}</span></div>`).join('')}</div><div class="m-label">Orientações</div><div class="obs-box">${p.obs}</div>${p.pdf?`<div class="m-label" style="margin-top:16px">Documento Oficial</div><div class="sinan-links"><a href="${p.pdf}" target="_blank" class="sinan-btn primary"><i class="ti ti-file-type-pdf"></i><div class="btn-text">Abrir impresso completo em PDF<span class="btn-sub">Modelo oficial · BHCL</span></div><i class="ti ti-external-link" style="font-size:14px;opacity:.7"></i></a></div>`:''}`;}
+function buildNotifModal(p){
+  const u=urgLabels[p.urgencia]||urgLabels.semanal;
+  const hasSinan=!!(p.pdf||p.sinan_page);
+  return `
+    <div class="notif-meta">
+      <div class="meta-card"><div class="ml">CID-10</div><div class="mv">${p.cid}</div></div>
+      <div class="meta-card"><div class="ml">Periodicidade</div><div class="mv"><span class="badge ${u.cls}">${u.label}</span></div></div>
+    </div>
+    <div class="m-label">Classificação</div>
+    <div class="obs-box">${p.sub}</div>
+    <div class="m-label">Ficha de Notificação · Portal SINAN</div>
+    <div class="sinan-links">
+      ${p.pdf?`<a href="${p.pdf}" target="_blank" class="sinan-btn primary"><i class="ti ti-file-type-pdf"></i><div class="btn-text">Baixar ficha PDF<span class="btn-sub">Ficha de notificação/investigação oficial</span></div><i class="ti ti-external-link" style="font-size:14px;opacity:.7"></i></a>`:''}
+      ${p.sinan_page?`<a href="${p.sinan_page}" target="_blank" class="sinan-btn secondary"><i class="ti ti-world"></i><div class="btn-text">Página do agravo no SINAN<span class="btn-sub">Instrucionais, dicionário de dados e tabulações</span></div><i class="ti ti-external-link" style="font-size:14px;opacity:.7"></i></a>`:''}
+      ${!hasSinan?`<div class="obs-box" style="color:var(--muted);font-size:12px">Ficha notificada por outro sistema (e-SUS / SIVEP-Gripe / Sinan Online). Consulte a Vigilância Epidemiológica municipal.</div>`:''}
+      <p class="sinan-note">Os links abrem direto do servidor do Ministério da Saúde — requerem conexão com internet.</p>
+    </div>
+    <div style="margin-top:12px"><a href="https://www.in.gov.br/en/web/dou/-/portaria-gm/ms-n-10.175-de-23-de-janeiro-de-2026-683062951" target="_blank" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--teal-dark);background:var(--teal-light);padding:5px 10px;border-radius:99px;text-decoration:none"><i class="ti ti-external-link" style="font-size:13px"></i>Portaria GM/MS 10.175/2026 (DOU)</a></div>`;
+}
+function buildFluxoModal(p){return `<div class="m-label">Etapas</div><div class="step-list">${p.etapas.map((e,i)=>`<div class="step-item"><div class="step-n">${i+1}</div><span>${e}</span></div>`).join('')}</div><div class="m-label">Observação</div><div class="obs-box">${p.obs}</div>`;}
+function closeModal(){document.getElementById('overlay').classList.remove('open');document.body.style.overflow='';}
+document.getElementById('overlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>
